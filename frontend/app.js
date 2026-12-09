@@ -92,6 +92,7 @@ function showLogin() {
     document.getElementById('sidebar').classList.add('hidden');
     // ?. por si una caché sirve un index.html viejo sin estos scripts: el login no debe romperse.
     window.LoginFX?.reset();
+    window.Fuegos?.detener();
     window.Aurora?.start();
 }
 
@@ -187,6 +188,8 @@ async function login() {
             showPasswordChange();
         } else {
             await initApp();
+            // Primer acceso del día: fuegos sobre el panel, sin esperarlos (un clic o una tecla los cortan).
+            if (currentUser) window.Fuegos?.celebrar(currentUser.username);
         }
     } catch (e) {
         errorEl.textContent = 'Error conectando con la API';

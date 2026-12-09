@@ -457,6 +457,8 @@
             position: absolute; width: 24px; height: 24px; fill: none; stroke: #34e59e; stroke-width: 3;
             stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(52, 229, 158, 0.6));
         }
+        /* Fuegos artificiales sobre el panel (los crea fuegos.js y se retiran solos) */
+        #fuegos { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
         #aurora-glow {
             position: absolute; inset: 0; margin: auto; width: min(720px, 140vw); height: min(560px, 110vh);
             pointer-events: none; opacity: 0;
@@ -1196,6 +1198,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="aurora.js"></script>
 <script src="login-fx.js"></script>
+<script src="fuegos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
