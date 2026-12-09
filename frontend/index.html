@@ -435,10 +435,32 @@
             position: absolute; inset: 0; pointer-events: none; opacity: 0;
             background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(251, 113, 133, 0.55) 0%, rgba(251, 113, 133, 0.12) 60%, transparent 80%);
         }
+        /* Vidrio: brightness(.6) oscurece la aurora detrás del texto para mantener contraste AA */
         #login-card {
-            background: linear-gradient(165deg, rgba(29, 32, 48, 0.80) 0%, rgba(20, 22, 35, 0.86) 100%);
-            backdrop-filter: blur(20px) saturate(140%);
-            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            background: rgba(20, 22, 35, 0.38);
+            backdrop-filter: blur(14px) saturate(160%) brightness(0.6);
+            -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+        }
+        #login-card .form-label { color: #d3d8e6; }
+        #login-card .text-slate-400 { color: #c3cadb; }
+        #login-card #login-error { color: #fda4af; }
+        #login-card .form-input { background: rgba(13, 15, 24, 0.78); }
+        #login-card .form-input::placeholder { color: #9aa1bc; }
+        #login-card .form-input.fx-error { border-color: #fb7185; box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18), inset 0 2px 4px rgba(0, 0, 0, 0.45); }
+        #login-card .form-input.fx-ok { border-color: #34e59e; box-shadow: 0 0 0 3px rgba(52, 229, 158, 0.18), inset 0 2px 4px rgba(0, 0, 0, 0.45); }
+        /* Capa de puntos y check; margin:0 porque space-y-6 le daría margen superior */
+        #login-fx { position: absolute; inset: 0; margin: 0 !important; pointer-events: none; }
+        #login-fx .fx-punto { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; will-change: transform, opacity; }
+        #login-fx .fx-check {
+            position: absolute; width: 24px; height: 24px; fill: none; stroke: #34e59e; stroke-width: 3;
+            stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(52, 229, 158, 0.6));
+        }
+        #aurora-glow {
+            position: absolute; inset: 0; margin: auto; width: min(720px, 140vw); height: min(560px, 110vh);
+            pointer-events: none; opacity: 0;
+            background: radial-gradient(closest-side, rgba(52, 229, 158, 0.30), rgba(139, 124, 246, 0.18) 55%, transparent);
         }
         #login-screen .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
         @media (prefers-reduced-transparency: reduce) {
@@ -479,27 +501,28 @@
         <rect x="0" y="199.5" width="1440" height="1" fill="rgba(52, 229, 158, 0.18)"/>
     </svg>
     <div id="aurora-flash" aria-hidden="true"></div>
+    <div id="aurora-glow" aria-hidden="true"></div>
     <div id="login-card" class="glass p-8 w-full max-w-sm space-y-6 relative z-10">
         <div class="text-center">
-            <div class="flex justify-center mb-4">
+            <div class="flex justify-center mb-4" data-fx="item">
                 <div class="p-3 rounded-2xl bg-[#eef1f8] border border-white/15 shadow-lg shadow-black/40">
                     <img src="logo.png" class="h-14 w-auto" alt="Logo REDIHOS">
                 </div>
             </div>
-            <h1 class="text-xl font-bold text-white">Sistema de Asistencia</h1>
-            <p class="text-xs text-slate-400 mt-1">REDIHOS S.A.S.</p>
+            <h1 class="text-xl font-bold text-white" data-fx="item">Sistema de Asistencia</h1>
+            <p class="text-xs text-slate-400 mt-1" data-fx="item">REDIHOS S.A.S.</p>
         </div>
         <div class="space-y-4">
-            <div>
+            <div data-fx="item">
                 <label class="form-label" for="login-username">Usuario</label>
                 <input type="text" id="login-username" class="form-input" placeholder="admin" onkeydown="if(event.key==='Enter') login()">
             </div>
-            <div>
+            <div data-fx="item">
                 <label class="form-label" for="login-password">Contraseña</label>
                 <input type="password" id="login-password" class="form-input" placeholder="••••••" onkeydown="if(event.key==='Enter') login()">
             </div>
             <p id="login-error" class="text-xs text-rose-400 hidden" role="alert"></p>
-            <button onclick="login()" class="btn-primary w-full justify-center py-2.5">Ingresar</button>
+            <button id="login-btn" data-fx="item" onclick="login()" class="btn-primary w-full justify-center py-2.5">Ingresar</button>
         </div>
     </div>
     <div id="login-pie" class="mt-8 text-center relative z-10">
@@ -1172,6 +1195,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="aurora.js"></script>
+<script src="login-fx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
