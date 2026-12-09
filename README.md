@@ -1,6 +1,6 @@
 # Sistema de Control de Asistencia Biométrica — REDIHOS S.A.S
 
-> **Versión actual:** `v1.8.0-login-fx`
+> **Versión actual:** `v1.9.0-login-fuegos`
 
 Sistema de control de asistencia para **REPRESENTACIONES Y DISTRIBUCIONES
 HOSPITALARIAS S.A.S. (REDIHOS)**. Extrae marcaciones de un dispositivo
@@ -81,6 +81,7 @@ roles, permisos y configuración de correo desde una interfaz web.
 │   ├── app.js                      # Lógica del frontend (usa /api relativo para HTTPS)
 │   ├── aurora.js                   # Fondo animado del login (aurora WebGL; GSAP por CDN)
 │   ├── login-fx.js                 # Efectos del formulario de login (puntos que caen, check)
+│   ├── fuegos.js                   # Fuegos artificiales del primer acceso del día
 │   ├── logo.png                    # Logo REDIHOS (login y sidebar)
 │   ├── favicon.svg                 # Favicon vectorial (navegadores modernos)
 │   ├── favicon.ico                 # Favicon 16/32/48 px (fallback y /favicon.ico)
@@ -926,6 +927,7 @@ cp backups/.env.backup .env
 
 | Versión | Fecha | Cambios principales |
 |---------|-------|---------------------|
+| `v1.9.0-login-fuegos` | 2026-12-09 | Fuegos artificiales sobre el panel en el primer acceso del día de cada usuario (nuevo `frontend/fuegos.js`, Canvas 2D propio sin librerías). No retrasan la entrada: el panel aparece al instante y un clic, una tecla, cerrar sesión u ocultar la pestaña los cortan; duran ~3 s y se retira el canvas. Diseñados bajo el umbral de destellos WCAG 2.3.1 (3 salvas separadas 0,5 s, trazos de 2 px, ~300 px de diámetro, apagado gradual sin parpadeo, sin rojo) y desactivados con `prefers-reduced-motion`. Física por tiempo y no por cuadro (arrastre exponencial), resolución 1× para la GPU integrada. La fecha se guarda en `localStorage` (`celebracion:<usuario>`). Sin cambios de backend; suite 56/56 |
 | `v1.8.0-login-fx` | 2026-12-09 | Efectos del formulario de login en el nuevo `frontend/login-fx.js` (`LoginFX.fail/success`, Promises). Contraseña incorrecta: los puntos de la contraseña caen con gravedad y rebotan contra el borde de la tarjeta, el campo se vacía y queda en rojo hasta volver a escribir, y el mensaje entra con fundido. Si falta el usuario se señala ese campo y la contraseña escrita se conserva. Acceso correcto: los puntos convergen en un check verde, el botón dice «Bienvenido» y la tarjeta se disuelve en luz mientras la aurora inunda (~1,4 s); la contraseña ya no queda en el campo tras cerrar sesión. Tarjeta de vidrio translúcido (`rgba(20,22,35,.38)`, `blur(14px) saturate(160%) brightness(.6)`) con textos aclarados para WCAG AA, medido sobre píxeles reales entre 6,9:1 y 10,8:1; variante sólida con `prefers-reduced-transparency`. Entrada con resplandor, tarjeta desde `blur(24px)` y contenido escalonado; tormenta más suave y sin sacudida. Con `prefers-reduced-motion` no hay física ni desplazamientos. Doble envío bloqueado durante las animaciones. Probado en Chrome y Edge a 1366×768 y 390 px. Sin cambios de backend ni de lógica de autenticación; suite 56/56 |
 | `v1.7.0-login-aurora` | 2026-12-09 | Pantalla de login rediseñada con aurora boreal animada: nuevo `frontend/aurora.js` (shader WebGL con cortinas verde `#34e59e` y violeta `#8b7cf6`, estrellas, montañas SVG con reflejo en lago y parallax leve con el cursor). La tarjeta se forma desde la luz al entrar; un error la sacude con destello rosa y agita la aurora; un acceso correcto inunda la pantalla antes de pasar al panel. Al ocultar el login se cancela la animación y se libera el contexto WebGL; se pausa con la pestaña oculta, limita DPR a 1,5 y ~1080p de píxeles, y respeta `prefers-reduced-motion` (aurora quieta y fundido simple). Sin WebGL queda el degradado anterior. GSAP 3.12.5 por cdnjs con SRI. Se añaden `for` a las etiquetas, `role="alert"` al error y foco visible al botón. Sin cambios de backend ni de lógica de autenticación; suite 56/56 |
 | `v1.6.2-ui-legibilidad` | 2026-11-10 | Firma de autor aligerada en login, sidebar y pie principal (se retira la tarjeta rellena y el correo en amarillo `#FFE066`; queda filete superior, texto atenuado `#7d87a3` y acento menta solo al pasar el cursor); leyenda «Su Distribuidor Hospitalario» del logo —incrustada en negro dentro de `logo.png`— ahora legible al apoyar el logo sobre placa clara `#eef1f8` en login y sidebar; denominación unificada a «Sistema de Control de Asistencia Biométrica» en 13 ocurrencias de 7 archivos, incluidos el título de este README y el pie de los correos semanal, mensual y de prueba SMTP. Sin cambios de lógica; suite 56/56 |
