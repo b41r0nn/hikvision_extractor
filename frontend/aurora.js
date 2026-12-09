@@ -10,8 +10,9 @@
     const HORIZONTE = 0.18;
     const DPR_MAX = 1.5;
     const PIXELES_MAX = 2.1e6;   // ~1080p: tope de píxeles para gráficos integrados
-    const FLOOD_MS = 900;
+    const FLOOD_MS = 800;
     const STORM_MS = 600;
+    const STORM_SUAVE = 0.6;   // la agitación acompaña a los puntos que caen, no los tapa
 
     const VERT = 'attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }';
 
@@ -166,7 +167,7 @@ void main() {
         if (!g) return;
         const { gl, u } = g;
         const ts = ahora - s.stormAt;
-        const storm = ts >= 0 && ts < STORM_MS ? Math.sin(Math.PI * ts / STORM_MS) : 0;
+        const storm = ts >= 0 && ts < STORM_MS ? STORM_SUAVE * Math.sin(Math.PI * ts / STORM_MS) : 0;
         const fp = s.floodAt < 0 ? 0 : Math.min((ahora - s.floodAt) / FLOOD_MS, 1);
         gl.uniform1f(u.uTime, s.t);
         gl.uniform2f(u.uMouse, s.mouse[0], s.mouse[1]);
@@ -228,11 +229,22 @@ void main() {
             gsap.fromTo([card, pie].filter(Boolean), { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power1.out', clearProps: 'opacity' });
             return;
         }
-        // La tarjeta se forma desde la luz: el material llega desenfocado y se asienta.
-        gsap.fromTo(card,
-            { opacity: 0, scale: 0.94, filter: 'blur(20px)' },
-            { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.9, ease: 'power3.out', clearProps: 'opacity,transform,filter' });
-        gsap.fromTo(pie, { opacity: 0 }, { opacity: 1, duration: 0.9, delay: 0.25, ease: 'power2.out', clearProps: 'opacity' });
+        // Primero un resplandor; luego la tarjeta se forma desde esa luz y su contenido llega escalonado.
+        const brillo = $('aurora-glow');
+        const items = card.querySelectorAll('[data-fx="item"]');
+        const tl = gsap.timeline();
+        if (brillo) {
+            tl.fromTo(brillo, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, 0)
+              .to(brillo, { opacity: 0, duration: 0.7, ease: 'power1.inOut', clearProps: 'opacity,transform' }, 0.95);
+        }
+        tl.fromTo(card, { opacity: 0, scale: 0.92, filter: 'blur(24px)' },
+            { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out', clearProps: 'opacity,transform,filter' }, 0.2);
+        if (items.length) {
+            tl.fromTo(items, { opacity: 0, y: 8 },
+                { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0.45);
+        }
+        if (pie) tl.fromTo(pie, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out', clearProps: 'opacity' }, 0.6);
+        s.entradaTl = tl;
     }
 
     function start() {
@@ -244,7 +256,7 @@ void main() {
         s = {
             reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
             t: 0, last: 0, raf: 0, mouse: [0, 0], target: [0, 0],
-            stormAt: -1e9, floodAt: -1, flooding: null, gl: null,
+            stormAt: -1e9, floodAt: -1, flooding: null, gl: null, entradaTl: null,
         };
         if (s.reduce) s.t = 30;   // aurora ya formada, quieta
         s.gl = crearGL(pantalla);
@@ -262,7 +274,9 @@ void main() {
         window.removeEventListener('resize', redimensionar);
         document.removeEventListener('visibilitychange', alCambiarVisibilidad);
         window.removeEventListener('pointermove', alMover);
-        const el = [$('login-card'), $('login-pie'), $('aurora-flash')].filter(Boolean);
+        if (s.entradaTl) s.entradaTl.kill();
+        const el = [$('login-card'), $('login-pie'), $('aurora-flash'), $('aurora-glow'),
+            ...document.querySelectorAll('#login-card [data-fx="item"]')].filter(Boolean);
         if ($('login-card')) $('login-card').inert = false;
         if (conGsap() && el.length) {
             gsap.killTweensOf(el);
@@ -281,15 +295,9 @@ void main() {
     function storm() {
         if (!s) return;
         s.stormAt = performance.now();
-        if (!conGsap()) return;
-        const card = $('login-card');
         const flash = $('aurora-flash');
-        if (flash) {
-            gsap.fromTo(flash, { opacity: s.reduce ? 0.12 : 0.35 },
-                { opacity: 0, duration: s.reduce ? 0.4 : 0.5, ease: 'power2.out' });
-        }
-        if (card && !s.reduce) {
-            gsap.fromTo(card, { x: 0 }, { keyframes: { x: [0, -12, 10, -7, 5, -2, 0] }, duration: 0.45, ease: 'none' });
+        if (conGsap() && flash) {
+            gsap.fromTo(flash, { opacity: s.reduce ? 0.08 : 0.18 }, { opacity: 0, duration: 0.5, ease: 'power2.out' });
         }
     }
 
@@ -301,14 +309,15 @@ void main() {
         if (card) card.inert = true;   // sin doble envío mientras se disuelve
         const ms = s.reduce ? 250 : (s.gl ? FLOOD_MS : 550);
         s.floodAt = performance.now();
+        // Espera el temporizador de la aurora y la salida de la tarjeta; onInterrupt cubre un stop() a mitad.
+        const espera = [new Promise((r) => setTimeout(r, ms))];
         if (conGsap() && card) {
-            gsap.to(card, s.reduce
-                ? { opacity: 0, duration: 0.25 }
-                : { opacity: 0, scale: 1.04, filter: 'blur(16px)', duration: 0.55, ease: 'power2.in' });
+            espera.push(new Promise((r) => gsap.fromTo(card, { filter: 'blur(0px) brightness(1)' }, s.reduce
+                ? { opacity: 0, duration: 0.25, onComplete: r, onInterrupt: r }
+                : { opacity: 0, y: -20, filter: 'blur(14px) brightness(1.5)', duration: 0.6, ease: 'power2.in', onComplete: r, onInterrupt: r })));
             if (pie) gsap.to(pie, { opacity: 0, duration: 0.3 });
         }
-        // Temporizador y no fin de animación: resuelve aunque la pestaña esté oculta.
-        s.flooding = new Promise((resolve) => setTimeout(resolve, ms));
+        s.flooding = Promise.all(espera).then(() => {});
         return s.flooding;
     }
 

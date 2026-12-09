@@ -90,11 +90,13 @@ function showLogin() {
     document.getElementById('password-change-screen').classList.add('hidden');
     document.querySelector('main').classList.add('hidden');
     document.getElementById('sidebar').classList.add('hidden');
-    // ?. por si una caché sirve un index.html viejo sin aurora.js: el login no debe romperse.
+    // ?. por si una caché sirve un index.html viejo sin estos scripts: el login no debe romperse.
+    window.LoginFX?.reset();
     window.Aurora?.start();
 }
 
 function showApp() {
+    window.LoginFX?.reset();
     window.Aurora?.stop();
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('password-change-screen').classList.add('hidden');
@@ -103,6 +105,7 @@ function showApp() {
 }
 
 function showPasswordChange() {
+    window.LoginFX?.reset();
     window.Aurora?.stop();
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('password-change-screen').classList.remove('hidden');
@@ -153,6 +156,7 @@ async function cambiarPassword() {
 }
 
 async function login() {
+    if (window.LoginFX?.busy()) return;   // sin doble envío mientras corre una animación
     const username = document.getElementById('login-username').value.trim();
     const password = document.getElementById('login-password').value;
     const errorEl  = document.getElementById('login-error');
@@ -160,7 +164,7 @@ async function login() {
     if (!username || !password) {
         errorEl.textContent = 'Ingresa usuario y contraseña';
         errorEl.classList.remove('hidden');
-        window.Aurora?.storm();
+        window.LoginFX?.fail();
         return;
     }
     try {
@@ -171,14 +175,14 @@ async function login() {
         if (!res.ok) {
             errorEl.textContent = 'Usuario o contraseña incorrectos';
             errorEl.classList.remove('hidden');
-            window.Aurora?.storm();
+            window.LoginFX?.fail();
             return;
         }
         const data = await res.json();
         localStorage.setItem('token', data.access_token);
         localStorage.setItem('username', data.username);
         userPermisos = data.permisos || [];
-        await window.Aurora?.flood();
+        await (window.LoginFX ? window.LoginFX.success() : window.Aurora?.flood());
         if (data.requiere_cambio_password) {
             showPasswordChange();
         } else {
