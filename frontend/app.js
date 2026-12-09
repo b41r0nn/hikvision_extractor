@@ -90,9 +90,12 @@ function showLogin() {
     document.getElementById('password-change-screen').classList.add('hidden');
     document.querySelector('main').classList.add('hidden');
     document.getElementById('sidebar').classList.add('hidden');
+    // ?. por si una caché sirve un index.html viejo sin aurora.js: el login no debe romperse.
+    window.Aurora?.start();
 }
 
 function showApp() {
+    window.Aurora?.stop();
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('password-change-screen').classList.add('hidden');
     document.querySelector('main').classList.remove('hidden');
@@ -100,6 +103,7 @@ function showApp() {
 }
 
 function showPasswordChange() {
+    window.Aurora?.stop();
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('password-change-screen').classList.remove('hidden');
     document.querySelector('main').classList.add('hidden');
@@ -156,6 +160,7 @@ async function login() {
     if (!username || !password) {
         errorEl.textContent = 'Ingresa usuario y contraseña';
         errorEl.classList.remove('hidden');
+        window.Aurora?.storm();
         return;
     }
     try {
@@ -166,12 +171,14 @@ async function login() {
         if (!res.ok) {
             errorEl.textContent = 'Usuario o contraseña incorrectos';
             errorEl.classList.remove('hidden');
+            window.Aurora?.storm();
             return;
         }
         const data = await res.json();
         localStorage.setItem('token', data.access_token);
         localStorage.setItem('username', data.username);
         userPermisos = data.permisos || [];
+        await window.Aurora?.flood();
         if (data.requiere_cambio_password) {
             showPasswordChange();
         } else {
@@ -180,6 +187,7 @@ async function login() {
     } catch (e) {
         errorEl.textContent = 'Error conectando con la API';
         errorEl.classList.remove('hidden');
+        window.Aurora?.storm();
     }
 }
 
