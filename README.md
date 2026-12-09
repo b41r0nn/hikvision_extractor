@@ -1,6 +1,6 @@
 # Sistema de Control de Asistencia Biométrica — REDIHOS S.A.S
 
-> **Versión actual:** `v1.6.2-ui-legibilidad`
+> **Versión actual:** `v1.7.0-login-aurora`
 
 Sistema de control de asistencia para **REPRESENTACIONES Y DISTRIBUCIONES
 HOSPITALARIAS S.A.S. (REDIHOS)**. Extrae marcaciones de un dispositivo
@@ -79,6 +79,7 @@ roles, permisos y configuración de correo desde una interfaz web.
 ├── frontend/
 │   ├── index.html                  # UI del panel (estética oscura Puzzle; logo sobre placa clara y firma de autor discreta)
 │   ├── app.js                      # Lógica del frontend (usa /api relativo para HTTPS)
+│   ├── aurora.js                   # Fondo animado del login (aurora WebGL; GSAP por CDN)
 │   ├── logo.png                    # Logo REDIHOS (login y sidebar)
 │   ├── favicon.svg                 # Favicon vectorial (navegadores modernos)
 │   ├── favicon.ico                 # Favicon 16/32/48 px (fallback y /favicon.ico)
@@ -924,6 +925,7 @@ cp backups/.env.backup .env
 
 | Versión | Fecha | Cambios principales |
 |---------|-------|---------------------|
+| `v1.7.0-login-aurora` | 2026-12-09 | Pantalla de login rediseñada con aurora boreal animada: nuevo `frontend/aurora.js` (shader WebGL con cortinas verde `#34e59e` y violeta `#8b7cf6`, estrellas, montañas SVG con reflejo en lago y parallax leve con el cursor). La tarjeta se forma desde la luz al entrar; un error la sacude con destello rosa y agita la aurora; un acceso correcto inunda la pantalla antes de pasar al panel. Al ocultar el login se cancela la animación y se libera el contexto WebGL; se pausa con la pestaña oculta, limita DPR a 1,5 y ~1080p de píxeles, y respeta `prefers-reduced-motion` (aurora quieta y fundido simple). Sin WebGL queda el degradado anterior. GSAP 3.12.5 por cdnjs con SRI. Se añaden `for` a las etiquetas, `role="alert"` al error y foco visible al botón. Sin cambios de backend ni de lógica de autenticación; suite 56/56 |
 | `v1.6.2-ui-legibilidad` | 2026-11-10 | Firma de autor aligerada en login, sidebar y pie principal (se retira la tarjeta rellena y el correo en amarillo `#FFE066`; queda filete superior, texto atenuado `#7d87a3` y acento menta solo al pasar el cursor); leyenda «Su Distribuidor Hospitalario» del logo —incrustada en negro dentro de `logo.png`— ahora legible al apoyar el logo sobre placa clara `#eef1f8` en login y sidebar; denominación unificada a «Sistema de Control de Asistencia Biométrica» en 13 ocurrencias de 7 archivos, incluidos el título de este README y el pie de los correos semanal, mensual y de prueba SMTP. Sin cambios de lógica; suite 56/56 |
 | `v1.6.1-ui-puzzle` | 2026-11-09 | Rediseño cosmético de UI/UX en `frontend/index.html` y `frontend/app.js` con estética oscura estilo Puzzle (tarjetas de doble bisel `#0d0f18`/`#141726`, botones primarios verde menta `#34e59e`, acentos cian `#56ccf2` y ámbar/coral, barra de pestañas segmentada `.puzzle-tabs`, inputs oscuros empotrados y navegación con indicador luminoso) y firma del autor destacada (`.pie-autor`) en login, sidebar y pie de página principal, manteniendo intactas todas las funcionalidades y textos |
 | `v1.6-security-fixes` | 2026-10-19 | Rate limiting (slowapi), HTTPS auto-signed + nginx proxy, CORS restrictivo, logging rotativo, refactor globales extractor, fix fusión de marcas (bug `hoy_bogota()`), índices de performance en BD, suite de 56 tests |
