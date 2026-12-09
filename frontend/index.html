@@ -426,36 +426,108 @@
         @media (max-width:768px) {
             #sidebar { display:none; }
         }
+
+        /* Login: aurora boreal (el lienzo lo crea aurora.js) */
+        #login-screen .aurora-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        /* Horizonte a la mitad del SVG = 18% del alto; debe coincidir con HORIZONTE en aurora.js */
+        #login-screen .aurora-paisaje { position: absolute; left: 0; bottom: 0; width: 100%; height: 36%; pointer-events: none; }
+        #aurora-flash {
+            position: absolute; inset: 0; pointer-events: none; opacity: 0;
+            background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(251, 113, 133, 0.55) 0%, rgba(251, 113, 133, 0.12) 60%, transparent 80%);
+        }
+        /* Vidrio: brightness(.6) oscurece la aurora detrás del texto para mantener contraste AA */
+        #login-card {
+            background: rgba(20, 22, 35, 0.38);
+            backdrop-filter: blur(14px) saturate(160%) brightness(0.6);
+            -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+        }
+        #login-card .form-label { color: #d3d8e6; }
+        #login-card .text-slate-400 { color: #c3cadb; }
+        #login-card #login-error { color: #fda4af; }
+        #login-card .form-input { background: rgba(13, 15, 24, 0.78); }
+        #login-card .form-input::placeholder { color: #9aa1bc; }
+        #login-card .form-input.fx-error { border-color: #fb7185; box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18), inset 0 2px 4px rgba(0, 0, 0, 0.45); }
+        #login-card .form-input.fx-ok { border-color: #34e59e; box-shadow: 0 0 0 3px rgba(52, 229, 158, 0.18), inset 0 2px 4px rgba(0, 0, 0, 0.45); }
+        /* Capa de puntos y check; margin:0 porque space-y-6 le daría margen superior */
+        #login-fx { position: absolute; inset: 0; margin: 0 !important; pointer-events: none; }
+        #login-fx .fx-punto { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; will-change: transform, opacity; }
+        #login-fx .fx-check {
+            position: absolute; width: 24px; height: 24px; fill: none; stroke: #34e59e; stroke-width: 3;
+            stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(52, 229, 158, 0.6));
+        }
+        /* Fuegos artificiales sobre el panel (los crea fuegos.js y se retiran solos) */
+        #fuegos { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+        #aurora-glow {
+            position: absolute; inset: 0; margin: auto; width: min(720px, 140vw); height: min(560px, 110vh);
+            pointer-events: none; opacity: 0;
+            background: radial-gradient(closest-side, rgba(52, 229, 158, 0.30), rgba(139, 124, 246, 0.18) 55%, transparent);
+        }
+        #login-screen .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        @media (prefers-reduced-transparency: reduce) {
+            #login-card { background: #171a2a; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        }
     </style>
 </head>
 <body class="flex">
 
 <!-- LOGIN -->
-<div id="login-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4" style="background: radial-gradient(ellipse 65% 50% at 20% 15%, rgba(139, 124, 246, 0.14) 0%, transparent 60%), radial-gradient(ellipse 55% 45% at 80% 85%, rgba(52, 229, 158, 0.10) 0%, transparent 60%), #0d0f18;">
-    <div class="glass p-8 w-full max-w-sm space-y-6">
+<div id="login-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 overflow-hidden" style="background: radial-gradient(ellipse 65% 50% at 20% 15%, rgba(139, 124, 246, 0.14) 0%, transparent 60%), radial-gradient(ellipse 55% 45% at 80% 85%, rgba(52, 229, 158, 0.10) 0%, transparent 60%), #0d0f18;">
+    <!-- Montañas y su reflejo en el lago; horizonte en y=200 (mitad del viewBox) -->
+    <svg class="aurora-paisaje" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+            <path id="aurora-monte-lejos" d="M0 200 L0 150 L70 128 L130 140 L210 96 L280 118 L340 84 L420 126 L500 108 L560 132 L640 90 L700 60 L760 98 L830 118 L900 86 L980 124 L1060 100 L1120 70 L1190 112 L1260 96 L1330 130 L1390 112 L1440 124 L1440 200 Z"/>
+            <path id="aurora-monte-cerca" d="M0 200 L0 170 L90 150 L160 166 L240 140 L320 172 L400 158 L470 178 L560 150 L620 164 L690 182 L780 160 L860 176 L940 146 L1010 168 L1100 156 L1180 176 L1260 152 L1340 170 L1440 160 L1440 200 Z"/>
+            <linearGradient id="aurora-desvanece-grad" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="400">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.9"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="aurora-desvanece" maskUnits="userSpaceOnUse" x="0" y="200" width="1440" height="200">
+                <rect x="0" y="200" width="1440" height="200" fill="url(#aurora-desvanece-grad)"/>
+            </mask>
+            <linearGradient id="aurora-agua" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0d0f18" stop-opacity="0"/>
+                <stop offset="1" stop-color="#0d0f18" stop-opacity="0.65"/>
+            </linearGradient>
+        </defs>
+        <use href="#aurora-monte-lejos" fill="#141a2d" stroke="rgba(52, 229, 158, 0.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <use href="#aurora-monte-cerca" fill="#080a12"/>
+        <g mask="url(#aurora-desvanece)" opacity="0.6">
+            <g transform="matrix(1 0 0 -1 0 400)">
+                <use href="#aurora-monte-lejos" fill="#141a2d"/>
+                <use href="#aurora-monte-cerca" fill="#080a12"/>
+            </g>
+        </g>
+        <rect x="0" y="200" width="1440" height="200" fill="url(#aurora-agua)"/>
+        <rect x="0" y="199.5" width="1440" height="1" fill="rgba(52, 229, 158, 0.18)"/>
+    </svg>
+    <div id="aurora-flash" aria-hidden="true"></div>
+    <div id="aurora-glow" aria-hidden="true"></div>
+    <div id="login-card" class="glass p-8 w-full max-w-sm space-y-6 relative z-10">
         <div class="text-center">
-            <div class="flex justify-center mb-4">
+            <div class="flex justify-center mb-4" data-fx="item">
                 <div class="p-3 rounded-2xl bg-[#eef1f8] border border-white/15 shadow-lg shadow-black/40">
                     <img src="logo.png" class="h-14 w-auto" alt="Logo REDIHOS">
                 </div>
             </div>
-            <h1 class="text-xl font-bold text-white">Sistema de Asistencia</h1>
-            <p class="text-xs text-slate-400 mt-1">REDIHOS S.A.S.</p>
+            <h1 class="text-xl font-bold text-white" data-fx="item">Sistema de Asistencia</h1>
+            <p class="text-xs text-slate-400 mt-1" data-fx="item">REDIHOS S.A.S.</p>
         </div>
         <div class="space-y-4">
-            <div>
-                <label class="form-label">Usuario</label>
+            <div data-fx="item">
+                <label class="form-label" for="login-username">Usuario</label>
                 <input type="text" id="login-username" class="form-input" placeholder="admin" onkeydown="if(event.key==='Enter') login()">
             </div>
-            <div>
-                <label class="form-label">Contraseña</label>
+            <div data-fx="item">
+                <label class="form-label" for="login-password">Contraseña</label>
                 <input type="password" id="login-password" class="form-input" placeholder="••••••" onkeydown="if(event.key==='Enter') login()">
             </div>
-            <p id="login-error" class="text-xs text-rose-400 hidden"></p>
-            <button onclick="login()" class="btn-primary w-full justify-center py-2.5">Ingresar</button>
+            <p id="login-error" class="text-xs text-rose-400 hidden" role="alert"></p>
+            <button id="login-btn" data-fx="item" onclick="login()" class="btn-primary w-full justify-center py-2.5">Ingresar</button>
         </div>
     </div>
-    <div class="mt-8 text-center">
+    <div id="login-pie" class="mt-8 text-center relative z-10">
         <p class="text-[13px] font-semibold text-[#c6cee0]">Sistema de Control de Asistencia Biométrica v3.0</p>
         <p class="text-xs text-[#7d87a3] mt-1.5">Diseñado por <strong class="font-semibold text-[#eef1f8]">Bairon Calle Rivera</strong></p>
         <p class="mt-1"><a href="mailto:b41r0nn@gmail.com" class="text-xs text-[#7d87a3] border-b border-white/20 pb-px transition-colors hover:text-[#34e59e] hover:border-[#34e59e]/50">b41r0nn@gmail.com</a></p>
@@ -1123,6 +1195,10 @@
     <div id="toast-inner" class="toast-inner"></div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="aurora.js"></script>
+<script src="login-fx.js"></script>
+<script src="fuegos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
