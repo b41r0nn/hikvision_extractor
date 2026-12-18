@@ -3,7 +3,9 @@ backend/main.py
 API principal del Sistema de Control de Asistencia Biométrica REDIHOS.
 """
 import io
+import logging
 import os
+import re
 import secrets
 import time as _time
 import threading
@@ -14,7 +16,7 @@ from typing import List, Optional
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -107,6 +109,8 @@ async def lifespan(app: FastAPI):
                     end_backfill = hoy
                     print(f"[BACKFILL] Rellenando desde {start_backfill} hasta {end_backfill}...")
 
+                    backfill_done = threading.Event()
+
                     def _backfill():
                         if not acquire_extraction_lock(blocking=False):
                             print("[BACKFILL] Omitido: ya hay una extracción en curso.")
@@ -133,6 +137,7 @@ async def lifespan(app: FastAPI):
                             print(f"[BACKFILL ERROR] {e}")
                         finally:
                             release_extraction_lock()
+                            backfill_done.set()
 
                     # Techo duro: si el backfill supera BACKFILL_TIMEOUT_SEC,
                     # el watchdog mata el proceso. La política restart: always
@@ -140,27 +145,26 @@ async def lifespan(app: FastAPI):
                     # el siguiente arranque reintentará desde donde quedó.
                     timeout_sec = int(os.getenv("BACKFILL_TIMEOUT_SEC", "600"))
 
-                    def _watchdog(start_ts: float):
+                    def _watchdog():
                         if timeout_sec <= 0:
                             return
-                        restante = timeout_sec - (_time.time() - start_ts)
-                        if restante <= 0:
-                            print(f"[BACKFILL WATCHDOG] Timeout duro alcanzado "
-                                  f"({timeout_sec}s); terminando proceso para "
-                                  f"forzar reinicio. Loguear este caso y revisar "
-                                  f"estado del biometrico.")
-                            os._exit(1)
-                        timer = threading.Timer(
-                            restante, _watchdog, args=(_time.time(),)
-                        )
-                        timer.daemon = True
-                        timer.start()
+                        # Espera a que el backfill termine; si no lo hace dentro
+                        # del techo duro, mata el proceso para forzar reinicio.
+                        # Si termina a tiempo, backfill_done se activa y salimos
+                        # sin tocar el contenedor sano.
+                        if backfill_done.wait(timeout_sec):
+                            return
+                        print(f"[BACKFILL WATCHDOG] Timeout duro alcanzado "
+                              f"({timeout_sec}s); terminando proceso para "
+                              f"forzar reinicio. Loguear este caso y revisar "
+                              f"estado del biometrico.")
+                        os._exit(1)
 
-                    watchdog = threading.Timer(
-                        timeout_sec, _watchdog, args=(_time.time(),)
-                    )
-                    watchdog.daemon = True
-                    watchdog.start()
+                    threading.Thread(
+                        target=_watchdog,
+                        name="backfill-watchdog",
+                        daemon=True,
+                    ).start()
 
                     threading.Thread(
                         target=_backfill,
@@ -381,8 +385,21 @@ class ConfigSMTPTestRequest(BaseModel):
     destinatario: str
 
 
+# Prohíbe espacios, coma (rompe el almacenamiento CSV), CRLF y < > " (XSS /
+# inyección de cabecera de correo). No pretende validar el RFC 5321 completo.
+_EMAIL_RE = re.compile(r"^[^@\s,<>\"]+@[^@\s,<>\"]+\.[^@\s,<>\"]+$")
+
+
 class RecipientCreate(BaseModel):
     email: str
+
+    @field_validator("email")
+    @classmethod
+    def _validar_email(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) > 254 or not _EMAIL_RE.match(v):
+            raise ValueError("Email inválido")
+        return v
 
 
 class PeriodicidadRequest(BaseModel):
@@ -398,6 +415,9 @@ def read_root():
     return {"message": "API de Asistencia Biométrica REDIHOS — en línea"}
 
 
+logger = logging.getLogger(__name__)
+
+
 @app.get("/health")
 def health_check():
     """
@@ -408,8 +428,11 @@ def health_check():
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
         return {"status": "ok"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database connection failed: {e}")
+    except Exception:
+        # El detalle de la excepción (DSN: host, usuario, BD) se registra, no
+        # se devuelve: /health es público y no debe filtrar la topología interna.
+        logger.exception("Health check: fallo de conexión a la base de datos")
+        raise HTTPException(status_code=503, detail="Service unavailable")
 
 
 # ══════════════════════════════════════════════════════════════════════════════

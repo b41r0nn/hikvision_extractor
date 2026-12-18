@@ -29,7 +29,10 @@ Set-Location -LiteralPath $ProjectDir
 Log "Iniciando backup..."
 
 try {
-    docker compose exec -T db pg_dump -U admin -d hikvision > $DbBackup
+    # PowerShell 5.1 reescribiría la salida de pg_dump a UTF-16 con BOM usando `>`,
+    # lo que corrompe el dump al restaurar con psql. Delegamos la redirección a
+    # cmd.exe, que escribe los bytes crudos de pg_dump tal cual.
+    cmd /c "docker compose exec -T db pg_dump -U admin -d hikvision > ""$DbBackup"""
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
         Log "ERROR: pg_dump fallo con codigo $exitCode. Verifique que el contenedor 'db' este corriendo."
