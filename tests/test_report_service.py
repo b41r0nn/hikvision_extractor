@@ -194,3 +194,57 @@ def test_tardanzas_dia_sin_tardanza(db, empleado_muestra):
     db.flush()
     tardanzas = calcular_tardanzas_dia(db, date(2026, 10, 14))
     assert len(tardanzas) == 0
+
+
+# ── Cobertura de calcular_tardanzas_dia / calcular_tardanzas_acumulado ───────
+
+def test_calcular_tardanzas_dia_detecta_tardanza(db, registro_muestra):
+    from datetime import date
+    from backend.report_service import calcular_tardanzas_dia
+    res = calcular_tardanzas_dia(db, date(2026, 10, 13))
+    assert len(res) == 1
+    t = res[0]
+    assert t["nombre"] == "Juan Perez"
+    assert t["tardanza_mins"] == 5
+    assert t["primera_marca"] == "08:15"
+    assert t["hora_turno"] == "08:00"
+
+
+def test_calcular_tardanzas_dia_dia_no_laboral_vacio(db, registro_muestra):
+    from datetime import date
+    from backend.report_service import calcular_tardanzas_dia
+    assert calcular_tardanzas_dia(db, date(2026, 10, 18)) == []
+
+
+def test_calcular_tardanzas_dia_a_tiempo_sin_tardanza(db, empleado_muestra):
+    from datetime import date, time
+    from backend.models import RegistroAsistencia
+    from backend.report_service import calcular_tardanzas_dia
+    db.add(RegistroAsistencia(
+        empleado_id=empleado_muestra.employee_id,
+        nombre_empleado=empleado_muestra.nombre,
+        fecha=date(2026, 10, 14), hora=time(8, 5),
+        tipo_evento="Entrada", evento_raw="2026-10-14T08:05:00",
+    ))
+    db.flush()
+    assert calcular_tardanzas_dia(db, date(2026, 10, 14)) == []
+
+
+def test_calcular_tardanzas_acumulado_suma_y_filtra_max(db, registro_muestra):
+    from datetime import date, time
+    from backend.models import RegistroAsistencia
+    from backend.report_service import calcular_tardanzas_acumulado
+    db.add(RegistroAsistencia(
+        empleado_id="EMP001", nombre_empleado="Juan Perez",
+        fecha=date(2026, 10, 15), hora=time(9, 0),
+        tipo_evento="Entrada", evento_raw="2026-10-15T09:00:00",
+    ))
+    db.flush()
+    res = calcular_tardanzas_acumulado(db, date(2026, 10, 31))
+    assert len(res) == 1
+    r = res[0]
+    assert r["nombre"] == "Juan Perez"
+    assert r["minutos_año"] == 5
+    assert r["dias_año"] == 1
+    assert r["minutos_mes"] == 5
+    assert r["dias_mes"] == 1
