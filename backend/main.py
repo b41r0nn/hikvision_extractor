@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, Request
+from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, Request, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, field_validator
@@ -848,9 +848,14 @@ def get_tardanzas_acumulado(
 def read_registros(
     fecha:  Optional[date]  = None,
     nombre: Optional[str]   = None,
+    limite: int = Query(1000, ge=1, le=5000),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     user: models.Usuario = Depends(require_perm("ver_dashboard")),
 ):
+    # limite/offset explícitos y validados en vez de un tope silencioso de 1000:
+    # el caller puede paginar y el máximo queda acotado. El default conserva el
+    # comportamiento anterior, así que el frontend no cambia.
     query = db.query(models.RegistroAsistencia)
     if fecha:
         query = query.filter(models.RegistroAsistencia.fecha == fecha)
@@ -859,7 +864,7 @@ def read_registros(
     return query.order_by(
         models.RegistroAsistencia.fecha.desc(),
         models.RegistroAsistencia.hora.desc()
-    ).limit(1000).all()
+    ).offset(offset).limit(limite).all()
 
 @app.get("/api/registros/sin-asociar")
 def get_registros_sin_asociar(

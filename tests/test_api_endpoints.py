@@ -329,3 +329,28 @@ def test_health_no_filtra_detalle_de_error(client):
     assert "SUPERSECRET" not in r.text
     assert "password" not in r.text.lower()
     assert "10.0.0.1" not in r.text
+
+
+def test_registros_paginacion_y_tope(client, auth_token):
+    """limite/offset paginan y el tope (ge=1, le=5000) se valida con 422."""
+    from datetime import date, time
+    from backend.models import RegistroAsistencia
+    db = _TestingSession()
+    try:
+        for i in range(5):
+            db.add(RegistroAsistencia(
+                empleado_id=f"PAG{i}", nombre_empleado=f"Paginado {i}",
+                fecha=date(2026, 11, 1), hora=time(8, i),
+                tipo_evento="Entrada", evento_raw=f"2026-11-01T08:0{i}:00",
+            ))
+        db.commit()
+    finally:
+        db.close()
+
+    h = {"Authorization": f"Bearer {auth_token}"}
+    r = client.get("/api/registros?limite=2", headers=h)
+    assert r.status_code == 200 and len(r.json()) == 2
+    r = client.get("/api/registros?limite=2&offset=2", headers=h)
+    assert r.status_code == 200 and len(r.json()) == 2
+    assert client.get("/api/registros?limite=6000", headers=h).status_code == 422
+    assert client.get("/api/registros?limite=0", headers=h).status_code == 422
