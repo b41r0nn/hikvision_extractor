@@ -6,7 +6,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -59,6 +59,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 
 def get_current_user(
+    request: Request,
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> models.Usuario:
@@ -78,6 +79,15 @@ def get_current_user(
     user = db.query(models.Usuario).filter(models.Usuario.username == username).first()
     if user is None or not user.activo:
         raise credentials_exception
+    # Con contraseña por cambiar solo se permite verse y cambiarla; el resto de
+    # la API se bloquea aunque el frontend se salte la pantalla de cambio.
+    if user.requiere_cambio_password and request.url.path not in (
+        "/api/auth/me", "/api/auth/cambiar-password",
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Debes cambiar tu contraseña antes de continuar",
+        )
     return user
 
 

@@ -1,6 +1,8 @@
 # Secretos y configuración local
 .env
 .env.*
+backups/
+**/.env*
 !.env.example
 
 # Git

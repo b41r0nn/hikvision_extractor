@@ -18,4 +18,8 @@ COPY . .
 
 ENV PYTHONUNBUFFERED=1
 
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --proxy-headers: respeta el X-Forwarded-For de nginx para que el rate-limit
+# distinga la IP real del cliente y no la del contenedor nginx.
+# shortcut: confía en el XFF de cualquier peer; válido porque en prod el backend
+# solo es accesible vía nginx (red interna, sin puerto publicado).
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

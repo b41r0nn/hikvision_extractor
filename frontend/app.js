@@ -1175,16 +1175,21 @@ function setupFormCorreo() {
     });
 }
 
+let destinatariosActuales = [];
+
 function renderDestinatarios(lista) {
+    destinatariosActuales = lista;
     const dests = document.getElementById('correo-destinatarios');
     if (!lista.length) {
         dests.innerHTML = '<span class="text-xs text-slate-500">Sin destinatarios configurados</span>';
         return;
     }
-    dests.innerHTML = lista.map(d => `
+    // El email va escapado como texto y nunca dentro del onclick (se pasa el
+    // índice, un número), para que no pueda inyectar HTML ni romper el atributo.
+    dests.innerHTML = lista.map((d, i) => `
         <span class="badge-dept text-xs px-3 py-1 flex items-center gap-2">
-            ${d}
-            <button onclick="eliminarDestinatario('${d}')" class="text-slate-400 hover:text-red-400">×</button>
+            ${escapeHtml(d)}
+            <button onclick="eliminarDestinatario(${i})" class="text-slate-400 hover:text-red-400">×</button>
         </span>`).join('');
 }
 
@@ -1203,7 +1208,9 @@ async function agregarDestinatario() {
     } catch(e) { showToast(e.message, 'error'); }
 }
 
-async function eliminarDestinatario(email) {
+async function eliminarDestinatario(indice) {
+    const email = destinatariosActuales[indice];
+    if (email === undefined) return;
     try {
         const res = await apiFetch(`${API}/configuracion/correo/destinatarios/${encodeURIComponent(email)}`, {
             method: 'DELETE'

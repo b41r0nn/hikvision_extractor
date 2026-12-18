@@ -260,3 +260,97 @@ def test_crear_usuario(client, auth_token):
     )
     assert resp.status_code == 201
     assert resp.json()["username"] == "nuevouser"
+
+
+# ── Fase 1 seguridad ──────────────────────────────────────────────────────────
+
+def test_requiere_cambio_password_bloquea_endpoints(client, auth_token):
+    """A2: con requiere_cambio_password=True el backend bloquea todo salvo
+    /api/auth/me y /api/auth/cambiar-password, aunque el frontend se salte."""
+    db = _TestingSession()
+    try:
+        from backend.auth import get_password_hash
+        from backend.models import Usuario, Rol
+        rol_admin = db.query(Rol).filter(Rol.nombre == "Admin").first()
+        db.add(Usuario(
+            username="tempcambio",
+            password_hash=get_password_hash("Temp1234!"),
+            rol_id=rol_admin.id,
+            activo=True,
+            requiere_cambio_password=True,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    login = client.post("/api/auth/login",
+                        json={"username": "tempcambio", "password": "Temp1234!"})
+    assert login.status_code == 200
+    assert login.json()["requiere_cambio_password"] is True
+    h = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    # Endpoint de negocio: bloqueado (403) pese a tener el permiso
+    assert client.get("/api/permisos", headers=h).status_code == 403
+    # me(): permitido para que el frontend detecte el flag
+    assert client.get("/api/auth/me", headers=h).status_code == 200
+    # cambiar-password: permitido
+    ch = client.post("/api/auth/cambiar-password", headers=h,
+                     json={"password_actual": "Temp1234!", "password_nuevo": "Nuevo1234!"})
+    assert ch.status_code == 200
+    # Tras el cambio, el mismo token ya pasa (flag False en BD)
+    assert client.get("/api/permisos", headers=h).status_code == 200
+
+
+def test_destinatario_valida_email_en_backend(client, auth_token):
+    """A1: el backend rechaza emails con payload XSS, coma o CRLF; acepta uno válido."""
+    url = "/api/configuracion/correo/destinatarios"
+    h = {"Authorization": f"Bearer {auth_token}"}
+    for malo in [
+        "<img src=x onerror=alert(1)>@x.com",   # XSS
+        "a@b.com,c@d.com",                       # coma rompe el almacenamiento CSV
+        "a@b.com\r\nBcc: evil@x.com",            # CRLF / inyección de cabecera
+        "sin-arroba.com",                        # no es email
+    ]:
+        r = client.post(url, headers=h, json={"email": malo})
+        assert r.status_code == 422, f"debió rechazar {malo!r}, dio {r.status_code}"
+
+    ok = client.post(url, headers=h, json={"email": "nuevo@redihos.com"})
+    assert ok.status_code == 200
+    assert "nuevo@redihos.com" in ok.json()["destinatarios"]
+
+
+def test_health_no_filtra_detalle_de_error(client):
+    """M2: /health con la BD caída responde genérico, sin texto de la excepción."""
+    from unittest.mock import patch
+    with patch("backend.main.engine.connect",
+               side_effect=Exception("password=SUPERSECRET host=10.0.0.1 dbname=hikvision")):
+        r = client.get("/health")
+    assert r.status_code == 503
+    assert "SUPERSECRET" not in r.text
+    assert "password" not in r.text.lower()
+    assert "10.0.0.1" not in r.text
+
+
+def test_registros_paginacion_y_tope(client, auth_token):
+    """limite/offset paginan y el tope (ge=1, le=5000) se valida con 422."""
+    from datetime import date, time
+    from backend.models import RegistroAsistencia
+    db = _TestingSession()
+    try:
+        for i in range(5):
+            db.add(RegistroAsistencia(
+                empleado_id=f"PAG{i}", nombre_empleado=f"Paginado {i}",
+                fecha=date(2026, 11, 1), hora=time(8, i),
+                tipo_evento="Entrada", evento_raw=f"2026-11-01T08:0{i}:00",
+            ))
+        db.commit()
+    finally:
+        db.close()
+
+    h = {"Authorization": f"Bearer {auth_token}"}
+    r = client.get("/api/registros?limite=2", headers=h)
+    assert r.status_code == 200 and len(r.json()) == 2
+    r = client.get("/api/registros?limite=2&offset=2", headers=h)
+    assert r.status_code == 200 and len(r.json()) == 2
+    assert client.get("/api/registros?limite=6000", headers=h).status_code == 422
+    assert client.get("/api/registros?limite=0", headers=h).status_code == 422

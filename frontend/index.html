@@ -524,7 +524,7 @@
                 <input type="password" id="login-password" class="form-input" placeholder="••••••" onkeydown="if(event.key==='Enter') login()">
             </div>
             <p id="login-error" class="text-xs text-rose-400 hidden" role="alert"></p>
-            <button id="login-btn" data-fx="item" onclick="login()" class="btn-primary w-full justify-center py-2.5">Ingresar</button>
+            <button type="button" id="login-btn" data-fx="item" onclick="login()" class="btn-primary w-full justify-center py-2.5">Ingresar</button>
         </div>
     </div>
     <div id="login-pie" class="mt-8 text-center relative z-10">
@@ -535,33 +535,33 @@
 </div>
 
 <!-- CAMBIO DE CONTRASEÑA OBLIGATORIO -->
-<div id="password-change-screen" class="fixed inset-0 z-50 flex items-center justify-center hidden" style="background: radial-gradient(ellipse 65% 50% at 20% 15%, rgba(139, 124, 246, 0.14) 0%, transparent 60%), radial-gradient(ellipse 55% 45% at 80% 85%, rgba(52, 229, 158, 0.10) 0%, transparent 60%), #0d0f18;">
+<div id="password-change-screen" role="dialog" aria-modal="true" aria-labelledby="pw-change-titulo" class="fixed inset-0 z-50 flex items-center justify-center hidden" style="background: radial-gradient(ellipse 65% 50% at 20% 15%, rgba(139, 124, 246, 0.14) 0%, transparent 60%), radial-gradient(ellipse 55% 45% at 80% 85%, rgba(52, 229, 158, 0.10) 0%, transparent 60%), #0d0f18;">
     <div class="glass p-8 w-full max-w-sm space-y-6">
         <div class="text-center">
-            <h1 class="text-xl font-bold text-white">Cambio de contraseña</h1>
+            <h1 id="pw-change-titulo" class="text-xl font-bold text-white">Cambio de contraseña</h1>
             <p class="text-xs text-slate-400 mt-1">Debes actualizar tu contraseña antes de continuar.</p>
         </div>
         <div class="space-y-4">
             <div>
-                <label class="form-label">Contraseña actual</label>
+                <label for="pw-actual" class="form-label">Contraseña actual</label>
                 <input type="password" id="pw-actual" class="form-input" placeholder="••••••" onkeydown="if(event.key==='Enter') cambiarPassword()">
             </div>
             <div>
-                <label class="form-label">Nueva contraseña</label>
+                <label for="pw-nuevo" class="form-label">Nueva contraseña</label>
                 <input type="password" id="pw-nuevo" class="form-input" placeholder="••••••" onkeydown="if(event.key==='Enter') cambiarPassword()">
             </div>
             <div>
-                <label class="form-label">Confirmar nueva contraseña</label>
+                <label for="pw-confirmar" class="form-label">Confirmar nueva contraseña</label>
                 <input type="password" id="pw-confirmar" class="form-input" placeholder="••••••" onkeydown="if(event.key==='Enter') cambiarPassword()">
             </div>
-            <p id="pw-change-error" class="text-xs text-rose-400 hidden"></p>
-            <button onclick="cambiarPassword()" class="btn-primary w-full justify-center py-2.5">Actualizar contraseña</button>
+            <p id="pw-change-error" class="text-xs text-rose-400 hidden" role="alert"></p>
+            <button type="button" onclick="cambiarPassword()" class="btn-primary w-full justify-center py-2.5">Actualizar contraseña</button>
         </div>
     </div>
 </div>
 
 <!-- SIDEBAR -->
-<nav id="sidebar" class="flex flex-col p-4 pt-6 flex-shrink-0">
+<nav id="sidebar" aria-label="Navegación principal" class="flex flex-col p-4 pt-6 flex-shrink-0">
     <div class="mb-7 px-3 py-3 rounded-2xl bg-[#121524] border border-white/[0.07] shadow-inner">
         <div class="mb-2.5 inline-block px-2.5 py-2 rounded-xl bg-[#eef1f8] border border-white/15 shadow-md shadow-black/40">
             <img src="logo.png" class="h-12 w-auto" alt="Logo REDIHOS">
@@ -571,28 +571,28 @@
     </div>
     <div class="flex-1 space-y-1.5">
         <div class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/></svg>
             Dashboard
         </div>
         <div class="nav-item" onclick="showView('marcas')" id="nav-marcas">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             Marcas del día
         </div>
         <div class="nav-item" onclick="showView('reportes')" id="nav-reportes">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             Generar Reporte
         </div>
         <div class="nav-item" onclick="showView('admin')" id="nav-admin">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
             Administración
         </div>
     </div>
     <div class="mt-auto pt-4 border-t border-white/10 px-2 space-y-2.5">
         <div class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#111320] border border-white/[0.07]">
-            <span class="w-2 h-2 rounded-full bg-[#34e59e] shadow-[0_0_8px_#34e59e] flex-shrink-0"></span>
+            <span aria-hidden="true" class="w-2 h-2 rounded-full bg-[#34e59e] shadow-[0_0_8px_#34e59e] flex-shrink-0"></span>
             <div class="text-xs font-medium text-slate-200 truncate" id="user-info">—</div>
         </div>
-        <button onclick="logout()" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors">Cerrar sesión</button>
+        <button type="button" onclick="logout()" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors">Cerrar sesión</button>
         <div class="pt-2.5 border-t border-white/[0.06] px-1 space-y-0.5">
             <p class="text-[11px] font-semibold text-[#c6cee0]">Sistema de Control de Asistencia Biométrica v3.0</p>
             <p class="text-[11px] text-[#7d87a3] leading-relaxed">Diseñado por <strong class="font-semibold text-[#dfe5f0]">Bairon Calle Rivera</strong></p>
@@ -605,8 +605,8 @@
 <main class="flex-1 overflow-auto p-6 space-y-6 min-h-screen flex flex-col">
 
     <!-- ── BARRA DE PROGRESO ────────────────────────────────────────────────── -->
-    <div id="progress-bar" class="glass p-4 flex items-center gap-4 border-[#34e59e]/30">
-        <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-[#34e59e]"></div>
+    <div id="progress-bar" role="status" aria-live="polite" class="glass p-4 flex items-center gap-4 border-[#34e59e]/30">
+        <div aria-hidden="true" class="animate-spin rounded-full h-5 w-5 border-b-2 border-[#34e59e]"></div>
         <div>
             <p class="text-xs font-semibold text-[#34e59e] uppercase tracking-wider">Extracción en curso</p>
             <p id="progress-msg" class="text-xs text-slate-300 font-mono mt-0.5">Conectando...</p>
@@ -618,10 +618,10 @@
     <!-- ══════════════════════════════════════════════════════════════════════ -->
     <div id="view-dashboard" class="flex-1">
         <!-- Aviso de extracción atrasada -->
-        <div id="extraccion-alerta" class="hidden glass p-4 mb-4 border border-red-500/30 bg-red-900/20 text-sm"></div>
+        <div id="extraccion-alerta" role="alert" class="hidden glass p-4 mb-4 border border-red-500/30 bg-red-900/20 text-sm"></div>
 
         <!-- Aviso de extracción incompleta -->
-        <div id="extraccion-incompleta-alerta" class="hidden glass p-4 mb-4 border border-red-500/30 bg-red-900/20 text-sm"></div>
+        <div id="extraccion-incompleta-alerta" role="alert" class="hidden glass p-4 mb-4 border border-red-500/30 bg-red-900/20 text-sm"></div>
 
         <!-- Header dashboard -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -630,16 +630,16 @@
                 <p class="text-slate-400 text-sm mt-0.5">Resumen del día seleccionado</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <input type="date" id="kpi-date" class="form-input w-40"
+                <input type="date" id="kpi-date" aria-label="Fecha del resumen" class="form-input w-40"
                        onchange="cargarDashboard()">
                 <div class="flex items-center gap-2">
-                    <label class="text-xs text-slate-400">Desde:</label>
+                    <label for="date-start" class="text-xs text-slate-400">Desde:</label>
                     <input type="date" id="date-start" class="form-input w-36">
-                    <label class="text-xs text-slate-400">Hasta:</label>
+                    <label for="date-end" class="text-xs text-slate-400">Hasta:</label>
                     <input type="date" id="date-end" class="form-input w-36">
                 </div>
-                <button id="btn-extraer" onclick="forzarExtraccion()" class="btn-primary">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <button type="button" id="btn-extraer" onclick="forzarExtraccion()" class="btn-primary">
+                    <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     Actualizar Marcaciones
                 </button>
             </div>
@@ -683,8 +683,8 @@
                         <h3 class="font-semibold text-white text-sm">Llegadas Tarde Hoy</h3>
                         <span class="text-xs text-slate-500" id="tardanzas-count"></span>
                     </div>
-                    <button onclick="exportarTardanzasExcel()" class="btn-secondary text-xs py-1.5 px-2.5" title="Exportar a Excel">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <button type="button" onclick="exportarTardanzasExcel()" class="btn-secondary text-xs py-1.5 px-2.5" title="Exportar a Excel" aria-label="Exportar a Excel">
+                        <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </button>
                 </div>
                 <div class="overflow-y-auto custom-scroll flex-1">
@@ -708,9 +708,9 @@
                 <div class="px-6 py-4 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h3 class="font-semibold text-white text-sm">Marcas del Día</h3>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="search-marcas" placeholder="Buscar empleado..."
+                        <input type="text" id="search-marcas" aria-label="Buscar empleado en marcas del día" placeholder="Buscar empleado..."
                                class="form-input w-40 text-xs py-1.5" oninput="filtrarMarcas()">
-                        <input type="date" id="filter-date" onchange="cargarMarcas()"
+                        <input type="date" id="filter-date" aria-label="Fecha de marcas del día" onchange="cargarMarcas()"
                                class="form-input w-36 text-xs py-1.5">
                     </div>
                 </div>
@@ -740,8 +740,8 @@
                 <p class="text-slate-400 text-sm mt-0.5">Registros ya guardados en el sistema para la fecha seleccionada</p>
             </div>
             <div class="flex items-center gap-3">
-                <input type="date" id="marcas-date" class="form-input w-40" onchange="cargarMarcasDelDia()">
-                <button onclick="cargarMarcasDelDia()" class="btn-primary text-xs py-2 px-3">↻ Actualizar</button>
+                <input type="date" id="marcas-date" aria-label="Fecha de marcas" class="form-input w-40" onchange="cargarMarcasDelDia()">
+                <button type="button" onclick="cargarMarcasDelDia()" class="btn-primary text-xs py-2 px-3">↻ Actualizar</button>
             </div>
         </div>
         <div class="glass p-0 overflow-hidden">
@@ -771,8 +771,8 @@
 
         <!-- Tabs de reportes -->
         <div class="puzzle-tabs">
-            <button class="tab-btn active" onclick="showReportTab('generar')" id="tab-btn-generar">Generar Reporte</button>
-            <button class="tab-btn"        onclick="showReportTab('historico')" id="tab-btn-historico">Histórico de Llegadas Tarde</button>
+            <button type="button" class="tab-btn active" onclick="showReportTab('generar')" id="tab-btn-generar">Generar Reporte</button>
+            <button type="button" class="tab-btn"        onclick="showReportTab('historico')" id="tab-btn-historico">Histórico de Llegadas Tarde</button>
         </div>
 
         <!-- TAB: Generar Reporte -->
@@ -781,11 +781,11 @@
                 <!-- Fechas -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="form-label">Fecha de inicio</label>
+                        <label for="rep-start" class="form-label">Fecha de inicio</label>
                         <input type="date" id="rep-start" class="form-input">
                     </div>
                     <div>
-                        <label class="form-label">Fecha de fin</label>
+                        <label for="rep-end" class="form-label">Fecha de fin</label>
                         <input type="date" id="rep-end" class="form-input">
                     </div>
                 </div>
@@ -793,13 +793,13 @@
                 <!-- Filtro por departamento -->
                 <div>
                     <label class="form-label">Filtrar por área / departamento (opcional)</label>
-                    <div id="dept-filter-list" class="flex flex-wrap gap-2 mt-1"></div>
+                    <div id="dept-filter-list" role="group" aria-label="Áreas / departamentos" class="flex flex-wrap gap-2 mt-1"></div>
                 </div>
 
                 <!-- Modo de reporte -->
                 <div class="flex items-center justify-between">
                     <label class="form-label mb-0">Modo del reporte</label>
-                    <button id="btn-toggle-modo" onclick="toggleReportMode()" class="btn-secondary text-xs py-1.5 px-3">
+                    <button type="button" id="btn-toggle-modo" onclick="toggleReportMode()" class="btn-secondary text-xs py-1.5 px-3">
                         Entrada / Salida
                     </button>
                 </div>
@@ -809,17 +809,17 @@
                     <div class="flex items-center justify-between mb-2">
                         <label class="form-label mb-0">Selección de empleados</label>
                         <div class="flex gap-2">
-                            <button onclick="seleccionarTodos(true)"  class="btn-success text-xs py-1 px-3">Todos</button>
-                            <button onclick="seleccionarTodos(false)" class="btn-danger  text-xs py-1 px-3">Ninguno</button>
+                            <button type="button" onclick="seleccionarTodos(true)"  class="btn-success text-xs py-1 px-3">Todos</button>
+                            <button type="button" onclick="seleccionarTodos(false)" class="btn-danger  text-xs py-1 px-3">Ninguno</button>
                         </div>
                     </div>
-                    <input type="text" id="search-emp" placeholder="Buscar empleado..."
+                    <input type="text" id="search-emp" aria-label="Buscar empleado para el reporte" placeholder="Buscar empleado..."
                            class="form-input mb-2" oninput="filtrarListaEmpleados()">
                     <div id="emp-list" class="border border-white/[0.08] rounded-xl overflow-auto max-h-52 divide-y divide-white/[0.05] bg-[#111320] custom-scroll"></div>
                 </div>
 
-                <button onclick="generarReporte()" class="btn-primary w-full justify-center py-3 text-sm" id="btn-generar">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <button type="button" onclick="generarReporte()" class="btn-primary w-full justify-center py-3 text-sm" id="btn-generar">
+                    <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     Generar y Descargar Excel
                 </button>
             </div>
@@ -834,11 +834,11 @@
                         <p class="text-xs text-slate-400">Acumulado mensual y anual por empleado. Se omiten llegadas tarde superiores a 30 minutos.</p>
                     </div>
                     <div class="flex items-center gap-3">
-                        <input type="date" id="hist-date" class="form-input w-40" onchange="cargarHistoricoTardanzas()">
-                        <input type="text" id="search-historico" placeholder="Buscar empleado..."
+                        <input type="date" id="hist-date" aria-label="Fecha del histórico" class="form-input w-40" onchange="cargarHistoricoTardanzas()">
+                        <input type="text" id="search-historico" aria-label="Buscar empleado en el histórico" placeholder="Buscar empleado..."
                                class="form-input w-44 text-xs" oninput="filtrarHistoricoTardanzas()">
-                        <button onclick="exportarHistoricoExcel()" class="btn-secondary text-xs py-2 px-3">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <button type="button" onclick="exportarHistoricoExcel()" class="btn-secondary text-xs py-2 px-3">
+                            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                             Excel
                         </button>
                     </div>
@@ -873,11 +873,11 @@
 
         <!-- Tabs -->
         <div class="puzzle-tabs">
-            <button class="tab-btn active" onclick="showTab('empleados')">Empleados</button>
-            <button class="tab-btn"        onclick="showTab('turnos')">Turnos</button>
-            <button class="tab-btn"        onclick="showTab('festivos')">Festivos</button>
-            <button class="tab-btn"        onclick="showTab('correo')">Correo</button>
-            <button class="tab-btn"        onclick="showTab('roles')">Usuarios y roles</button>
+            <button type="button" class="tab-btn active" onclick="showTab('empleados')">Empleados</button>
+            <button type="button" class="tab-btn"        onclick="showTab('turnos')">Turnos</button>
+            <button type="button" class="tab-btn"        onclick="showTab('festivos')">Festivos</button>
+            <button type="button" class="tab-btn"        onclick="showTab('correo')">Correo</button>
+            <button type="button" class="tab-btn"        onclick="showTab('roles')">Usuarios y roles</button>
         </div>
 
         <!-- TAB: Empleados -->
@@ -889,9 +889,9 @@
                         <p class="text-xs text-slate-400">Los empleados se obtienen automáticamente desde el biométrico. Edita departamento y asigna un turno (el horario se lee desde la versión vigente del turno).</p>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span id="sync-status" class="text-xs text-slate-400 font-mono">Inactivo</span>
-                        <button id="btn-sync-empleados" onclick="sincronizarEmpleados()" class="btn-primary">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span id="sync-status" role="status" aria-live="polite" class="text-xs text-slate-400 font-mono">Inactivo</span>
+                        <button type="button" id="btn-sync-empleados" onclick="sincronizarEmpleados()" class="btn-primary">
+                            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                             Sincronizar con dispositivo
                         </button>
                     </div>
@@ -915,7 +915,7 @@
             <div class="glass p-5 mt-6">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold text-amber-400">Marcas sin Empleado Asociado</h3>
-                    <button onclick="cargarMarcasSinAsociar()" class="text-xs text-[#34e59e] hover:text-[#6dd5fa]">↻ Actualizar</button>
+                    <button type="button" onclick="cargarMarcasSinAsociar()" class="text-xs text-[#34e59e] hover:text-[#6dd5fa]">↻ Actualizar</button>
                 </div>
                 <p class="text-xs text-slate-400 mb-4">Estas marcas provienen del biométrico pero el nombre aún no coincide con ningún Empleado sincronizado. Si el empleado existe en el dispositivo, pulsa "Sincronizar con dispositivo".</p>
                 <div class="overflow-auto max-h-48 custom-scroll">
@@ -935,7 +935,7 @@
                         <h3 class="text-sm font-semibold text-white">Turnos</h3>
                         <p class="text-xs text-slate-400">Cada turno tiene 5 horarios versionados (lunes a viernes). Al guardar un cambio se crea una nueva vigencia; el historial se conserva.</p>
                     </div>
-                    <button onclick="mostrarFormTurno()" class="btn-primary text-xs px-3 py-2">+ Nuevo turno</button>
+                    <button type="button" onclick="mostrarFormTurno()" class="btn-primary text-xs px-3 py-2">+ Nuevo turno</button>
                 </div>
             </div>
 
@@ -945,11 +945,11 @@
                 <input type="hidden" id="turno-id">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="form-label text-xs">Nombre del turno</label>
+                        <label for="turno-nombre" class="form-label text-xs">Nombre del turno</label>
                         <input type="text" id="turno-nombre" class="form-input text-xs" placeholder="Ej. Turno Administrativo">
                     </div>
                     <div>
-                        <label class="form-label text-xs">Hora de salida (referencia)</label>
+                        <label for="turno-salida" class="form-label text-xs">Hora de salida (referencia)</label>
                         <input type="time" id="turno-salida" class="form-input text-xs">
                     </div>
                 </div>
@@ -959,8 +959,8 @@
                 </div>
 
                 <div class="flex gap-3">
-                    <button onclick="guardarTurno()" class="btn-success text-xs px-4 py-2">Guardar turno</button>
-                    <button onclick="cancelarFormTurno()" class="btn-secondary text-xs px-4 py-2">Cancelar</button>
+                    <button type="button" onclick="guardarTurno()" class="btn-success text-xs px-4 py-2">Guardar turno</button>
+                    <button type="button" onclick="cancelarFormTurno()" class="btn-secondary text-xs px-4 py-2">Cancelar</button>
                 </div>
             </div>
 
@@ -972,21 +972,21 @@
                 <p class="text-xs text-slate-400">Día: <span id="vigencia-dia-nombre" class="text-white font-medium"></span></p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <label class="form-label text-xs">Hora de entrada</label>
+                        <label for="vigencia-hora" class="form-label text-xs">Hora de entrada</label>
                         <input type="time" id="vigencia-hora" class="form-input text-xs">
                     </div>
                     <div>
-                        <label class="form-label text-xs">Tolerancia (min)</label>
+                        <label for="vigencia-tolerancia" class="form-label text-xs">Tolerancia (min)</label>
                         <input type="number" id="vigencia-tolerancia" class="form-input text-xs" min="0">
                     </div>
                     <div>
-                        <label class="form-label text-xs">Vigente desde</label>
+                        <label for="vigencia-desde" class="form-label text-xs">Vigente desde</label>
                         <input type="date" id="vigencia-desde" class="form-input text-xs">
                     </div>
                 </div>
                 <div class="flex gap-3">
-                    <button onclick="guardarVigencia()" class="btn-success text-xs px-4 py-2">Guardar vigencia</button>
-                    <button onclick="cancelarFormVigencia()" class="btn-secondary text-xs px-4 py-2">Cancelar</button>
+                    <button type="button" onclick="guardarVigencia()" class="btn-success text-xs px-4 py-2">Guardar vigencia</button>
+                    <button type="button" onclick="cancelarFormVigencia()" class="btn-secondary text-xs px-4 py-2">Cancelar</button>
                 </div>
             </div>
 
@@ -1030,32 +1030,32 @@
                 <form id="form-correo" class="space-y-3">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="form-label text-xs">Servidor SMTP (host)</label>
+                            <label for="cfg-host" class="form-label text-xs">Servidor SMTP (host)</label>
                             <input type="text" id="cfg-host" class="form-input text-xs" placeholder="smtp.gmail.com" required>
                         </div>
                         <div>
-                            <label class="form-label text-xs">Puerto</label>
+                            <label for="cfg-puerto" class="form-label text-xs">Puerto</label>
                             <input type="number" id="cfg-puerto" class="form-input text-xs" placeholder="587" required>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="form-label text-xs">Usuario (correo)</label>
+                            <label for="cfg-usuario" class="form-label text-xs">Usuario (correo)</label>
                             <input type="text" id="cfg-usuario" class="form-input text-xs" placeholder="tu_correo@gmail.com" required>
                         </div>
                         <div>
-                            <label class="form-label text-xs">Contraseña</label>
+                            <label for="cfg-password" class="form-label text-xs">Contraseña</label>
                             <input type="password" id="cfg-password" class="form-input text-xs" placeholder="********">
                             <p class="text-[10px] text-slate-500 mt-0.5">Vacío = no cambiar la contraseña guardada.</p>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="form-label text-xs">Nombre del remitente</label>
+                            <label for="cfg-remitente" class="form-label text-xs">Nombre del remitente</label>
                             <input type="text" id="cfg-remitente" class="form-input text-xs" placeholder="Sistema de Asistencia REDIHOS">
                         </div>
                         <div>
-                            <label class="form-label text-xs">Seguridad</label>
+                            <label for="cfg-seguridad" class="form-label text-xs">Seguridad</label>
                             <select id="cfg-seguridad" class="form-input text-xs">
                                 <option value="starttls">STARTTLS</option>
                                 <option value="ssl">SSL</option>
@@ -1072,21 +1072,21 @@
                 <div class="pt-3 border-t border-white/[0.08] space-y-3">
                     <h4 class="text-xs font-semibold text-white">Correo de prueba</h4>
                     <div class="flex gap-2">
-                        <input type="email" id="cfg-test-dest" class="form-input text-xs" placeholder="correo@redihos.com">
-                        <button onclick="probarCorreoConfig()" class="btn-primary text-xs px-3">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <input type="email" id="cfg-test-dest" aria-label="Correo de destino de la prueba" class="form-input text-xs" placeholder="correo@redihos.com">
+                        <button type="button" onclick="probarCorreoConfig()" class="btn-primary text-xs px-3">
+                            <svg class="w-4 h-4" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             Enviar prueba
                         </button>
                     </div>
-                    <p id="correo-test-result" class="text-xs hidden"></p>
+                    <p id="correo-test-result" class="text-xs hidden" role="status" aria-live="polite"></p>
                 </div>
 
                 <!-- Destinatarios -->
                 <div class="pt-3 border-t border-white/[0.08] space-y-2">
-                    <label class="form-label">Destinatarios de reportes automáticos</label>
+                    <label class="form-label" for="new-dest-email">Destinatarios de reportes automáticos</label>
                     <div class="flex gap-2">
                         <input type="email" id="new-dest-email" class="form-input text-xs" placeholder="correo@redihos.com">
-                        <button onclick="agregarDestinatario()" class="btn-primary text-xs px-3">Agregar</button>
+                        <button type="button" onclick="agregarDestinatario()" class="btn-primary text-xs px-3">Agregar</button>
                     </div>
                     <div id="correo-destinatarios" class="flex flex-wrap gap-2"></div>
                 </div>
@@ -1098,7 +1098,7 @@
                         <div class="p-3.5 rounded-xl bg-[#111320] border border-white/[0.08] space-y-2">
                             <p class="text-xs font-semibold text-slate-200">📅 Reporte Semanal</p>
                             <div class="grid grid-cols-2 gap-2">
-                                <select id="sem-dia" class="form-input text-xs py-1">
+                                <select id="sem-dia" aria-label="Día del reporte semanal" class="form-input text-xs py-1">
                                     <option value="1">Lunes</option>
                                     <option value="2">Martes</option>
                                     <option value="3">Miércoles</option>
@@ -1107,22 +1107,22 @@
                                     <option value="6">Sábado</option>
                                     <option value="0">Domingo</option>
                                 </select>
-                                <input type="time" id="sem-hora" class="form-input text-xs py-1">
+                                <input type="time" id="sem-hora" aria-label="Hora del reporte semanal" class="form-input text-xs py-1">
                             </div>
                         </div>
                         <div class="p-3.5 rounded-xl bg-[#111320] border border-white/[0.08] space-y-2">
                             <p class="text-xs font-semibold text-slate-200">📊 Reporte Mensual</p>
                             <div class="grid grid-cols-2 gap-2">
-                                <input type="number" id="men-dia" class="form-input text-xs py-1" min="1" max="31" placeholder="Día">
-                                <input type="time" id="men-hora" class="form-input text-xs py-1">
+                                <input type="number" id="men-dia" aria-label="Día del reporte mensual" class="form-input text-xs py-1" min="1" max="31" placeholder="Día">
+                                <input type="time" id="men-hora" aria-label="Hora del reporte mensual" class="form-input text-xs py-1">
                             </div>
                         </div>
                     </div>
-                    <button onclick="guardarPeriodicidad()" class="btn-primary text-xs px-4 py-2">Guardar programación</button>
+                    <button type="button" onclick="guardarPeriodicidad()" class="btn-primary text-xs px-4 py-2">Guardar programación</button>
                 </div>
 
                 <!-- Legacy test button (hidden) -->
-                <button onclick="probarCorreo()" class="hidden">
+                <button type="button" onclick="probarCorreo()" class="hidden">
                     Enviar correo de prueba (legacy)
                 </button>
             </div>
@@ -1135,10 +1135,10 @@
                 <div class="glass p-5 space-y-3">
                     <h3 class="text-sm font-semibold text-white">Usuarios</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        <input type="text" id="new-user-username" class="form-input text-xs" placeholder="Nuevo usuario">
-                        <input type="password" id="new-user-password" class="form-input text-xs" placeholder="Contraseña">
-                        <select id="new-user-rol" class="form-input text-xs"></select>
-                        <button onclick="crearUsuario()" class="btn-primary text-xs">Crear usuario</button>
+                        <input type="text" id="new-user-username" aria-label="Nuevo usuario" class="form-input text-xs" placeholder="Nuevo usuario">
+                        <input type="password" id="new-user-password" aria-label="Contraseña del nuevo usuario" class="form-input text-xs" placeholder="Contraseña">
+                        <select id="new-user-rol" aria-label="Rol del nuevo usuario" class="form-input text-xs"></select>
+                        <button type="button" onclick="crearUsuario()" class="btn-primary text-xs">Crear usuario</button>
                     </div>
                     <div class="overflow-auto max-h-60 custom-scroll">
                         <table class="data-table">
@@ -1152,8 +1152,8 @@
                 <div class="glass p-5 space-y-3">
                     <h3 class="text-sm font-semibold text-white">Roles y permisos</h3>
                     <div class="flex gap-2">
-                        <input type="text" id="new-rol-nombre" class="form-input text-xs" placeholder="Nuevo rol">
-                        <button onclick="crearRol()" class="btn-primary text-xs">Crear rol</button>
+                        <input type="text" id="new-rol-nombre" aria-label="Nombre del nuevo rol" class="form-input text-xs" placeholder="Nuevo rol">
+                        <button type="button" onclick="crearRol()" class="btn-primary text-xs">Crear rol</button>
                     </div>
                     <div class="overflow-auto max-h-60 custom-scroll">
                         <table class="data-table">
@@ -1177,21 +1177,21 @@
 </main>
 
 <!-- MODAL: contraseña temporal -->
-<div id="modal-reset-password" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+<div id="modal-reset-password" role="dialog" aria-modal="true" aria-labelledby="modal-reset-titulo" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
     <div class="glass p-6 max-w-md w-full">
-        <h3 class="text-lg font-semibold text-white mb-2">Contraseña temporal</h3>
+        <h3 id="modal-reset-titulo" class="text-lg font-semibold text-white mb-2">Contraseña temporal</h3>
         <p class="text-sm text-slate-300 mb-4">Copia esta contraseña ahora. No se podrá volver a consultar.</p>
-        <input id="reset-password-temp" type="text" readonly
+        <input id="reset-password-temp" aria-label="Contraseña temporal" type="text" readonly
                class="form-input mb-4 font-mono">
         <div class="flex gap-2 justify-end">
-            <button onclick="copiarPasswordTemporal()" class="btn-primary text-sm">Copiar</button>
-            <button onclick="cerrarModalResetPassword()" class="btn-secondary text-sm">Cerrar</button>
+            <button type="button" onclick="copiarPasswordTemporal()" class="btn-primary text-sm">Copiar</button>
+            <button type="button" onclick="cerrarModalResetPassword()" class="btn-secondary text-sm">Cerrar</button>
         </div>
     </div>
 </div>
 
 <!-- TOAST -->
-<div id="toast">
+<div id="toast" role="status" aria-live="polite" aria-atomic="true">
     <div id="toast-inner" class="toast-inner"></div>
 </div>
 
