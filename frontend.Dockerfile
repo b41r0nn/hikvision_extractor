@@ -20,5 +20,9 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Archivos estáticos del panel web
 COPY . /usr/share/nginx/html
 
+# nginx.conf se copia como configuración (arriba); no debe quedar servible
+# en el webroot, donde expondría hostnames internos y rutas de certificados.
+RUN rm -f /usr/share/nginx/html/nginx.conf
+
 EXPOSE 80 443
 CMD ["nginx", "-g", "daemon off;"]
