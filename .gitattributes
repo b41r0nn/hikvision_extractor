@@ -1,0 +1,2 @@
+# Linux no ejecuta un .sh con finales CRLF: el servidor recibe estos archivos copiados desde Windows.
+*.sh text eol=lf
